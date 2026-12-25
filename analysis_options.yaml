@@ -15,6 +15,7 @@ analyzer:
     - "functions/**"
     - android/**
     - ios/**
+    - web/**
 
 linter:
   rules:

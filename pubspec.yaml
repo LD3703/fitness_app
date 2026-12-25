@@ -1,7 +1,7 @@
 name: fitness_app
 description: Gym tracker s obdobími (nemoc, cut, bulk), pitným režimem a plánem B.
 publish_to: 'none'
-version: 0.3.35+42
+version: 0.3.36+43
 
 environment:
   sdk: ^3.6.0
@@ -20,6 +20,8 @@ dependencies:
   # Lokální databáze (SQLite)
   drift: ^2.26.0
   drift_flutter: ^0.2.4
+  # Záloha ve webové verzi (backup_web.dart); verzi určuje drift
+  sqlite3: ^2.9.0
   # Upozornění (ranní připomínka, konec pauzy, pitný režim)
   flutter_local_notifications: ^22.3.1
   timezone: any

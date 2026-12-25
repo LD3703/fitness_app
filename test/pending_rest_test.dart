@@ -7,16 +7,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Widget _app() => const MaterialApp(
-      locale: Locale('cs'),
-      localizationsDelegates: [
+Widget _app([Widget? body]) => MaterialApp(
+      locale: const Locale('cs'),
+      localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(bottomNavigationBar: PendingRestBar()),
+      home: Scaffold(body: body, bottomNavigationBar: const PendingRestBar()),
     );
 
 void main() {
@@ -47,4 +47,42 @@ void main() {
     await tester.pump();
     expect(find.text('Pauza'), findsNothing);
   });
+
+  testWidgets('odchod z tréninku během pauzy lištu ukáže hned',
+      (tester) async {
+    await tester.pumpWidget(_app(const _LeavesRestOnDispose()));
+    expect(find.text('Pauza'), findsNothing);
+
+    // Obrazovka tréninku pauzu předá v dispose(), tedy uprostřed snímku.
+    await tester.pumpWidget(_app());
+    expect(tester.takeException(), isNull);
+    // Lišta si sama řekne o další snímek.
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    await tester.pump();
+    expect(find.text('Pauza'), findsOneWidget);
+    pendingRest.value = null;
+    await tester.pump();
+  });
+}
+
+class _LeavesRestOnDispose extends StatefulWidget {
+  const _LeavesRestOnDispose();
+
+  @override
+  State<_LeavesRestOnDispose> createState() => _LeavesRestOnDisposeState();
+}
+
+class _LeavesRestOnDisposeState extends State<_LeavesRestOnDispose> {
+  @override
+  void dispose() {
+    pendingRest.value = (
+      sessionId: 1,
+      endsAt: DateTime.now().add(const Duration(minutes: 2)),
+      totalSeconds: 120,
+    );
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }

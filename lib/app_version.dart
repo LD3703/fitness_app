@@ -4,5 +4,5 @@
 /// (číslo za „+“ = versionCode pro Google Play / build pro App Store)
 /// a změň [kAppBuildDate] – podle data poznáš, že v telefonu je
 /// nejnovější sestavení.
-const kAppVersion = '0.3.35';
-const kAppBuildDate = '2026-11-27';
+const kAppVersion = '0.3.36';
+const kAppBuildDate = '2026-12-25';

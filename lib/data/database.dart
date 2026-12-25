@@ -117,7 +117,18 @@ typedef SessionSummary = ({
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
-      : super(executor ?? driftDatabase(name: 'fitness_app'));
+      : super(
+          executor ??
+              driftDatabase(
+                name: 'fitness_app',
+                // Webová verze (docs/web_app.md): soubory připraví
+                // tool/build_web.dart.
+                web: DriftWebOptions(
+                  sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+                  driftWorker: Uri.parse('drift_worker.js'),
+                ),
+              ),
+        );
 
   static const _profileId = 1;
 

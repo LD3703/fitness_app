@@ -258,6 +258,8 @@
   "planBDoneTitle": "Hotovo!",
   "planBDoneMessage": "Pět minut je víc než nula. Důležité je držet zvyk.",
   "planBHistoryTitle": "Plán B doma",
+  "profileWebVersion": "Webová verze",
+  "profileWebVersionHint": "Bez upozornění, kalendáře, Zdraví, hodinek a přátel. Data jsou uložená jen tady – do aplikace v telefonu je přeneseš zálohou níže.",
   "profileRemindersSection": "Připomínky a kalendář",
   "profileMorningReminderHint": "Ve dny tréninku v {time}",
   "profileMorningReminderTime": "Čas připomínky",

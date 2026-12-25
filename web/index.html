@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <!-- Webová verze aplikace na gymbar.app/app (docs/web_app.md).
+       Build: dart run tool/build_web.dart -->
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <!-- Jen vlastní skripty: plugin přihlášení přes Google by jinak načetl
+       skript z accounts.google.com, který webová verze nepoužívá. -->
+  <meta http-equiv="Content-Security-Policy"
+    content="script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:">
+  <!-- viewport-fit=cover: Flutter pak zná okraj u pruhu Domů na iPhonu. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="GymBar – webová verze aplikace.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F4FBF8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F1513" media="(prefers-color-scheme: dark)">
+  <!-- Ikona na ploše iPhonu a spuštění bez lišty prohlížeče. -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="GymBar">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <title>GymBar</title>
+  <style>
+    html, body { margin: 0; background: #111111; overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent; }
+    #loading { position: fixed; inset: 0; display: flex; align-items: center;
+      justify-content: center; font: 600 18px system-ui, sans-serif; color: #C6F135; }
+    @media (prefers-color-scheme: dark) {
+      html, body { background: #0F1513; }
+      #loading { color: #8FD5C0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="loading">GymBar…</div>
+  <script>
+    // Provoz bez signálu (web/sw.js). Nová verze se stáhne na pozadí
+    // a použije se při dalším spuštění.
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/app/sw.js', { scope: '/app' })
+        .catch(function (e) { console.warn('Service worker:', e); });
+    }
+    // Ať prohlížeč při nedostatku místa nesmaže uložené tréninky.
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(function () {});
+    }
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

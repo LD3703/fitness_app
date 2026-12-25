@@ -441,6 +441,8 @@
   "planBDoneTitle": "Done!",
   "planBDoneMessage": "Five minutes beat zero. Keeping the habit is what counts.",
   "planBHistoryTitle": "Plan B at home",
+  "profileWebVersion": "Web version",
+  "profileWebVersionHint": "No notifications, calendar, health data, watch or friends. Your data is stored only here – move it to the phone app with the backup below.",
   "profileRemindersSection": "Reminders & calendar",
   "profileMorningReminderHint": "On training days at {time}",
   "@profileMorningReminderHint": {

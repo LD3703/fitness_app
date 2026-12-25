@@ -3,6 +3,7 @@
 // Každý modul má vlastní složku lib/modules/<modul>/ a sem přidává jen
 // řádky pod svou značku // [<modul>:<místo>]. Značky neodstraňuj.
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -282,7 +283,7 @@ List<Widget> moduleProfileSections() => [
       // [sharing:profile]
       //
       // [calendar:profile]
-      const CalendarProfileSection(),
+      if (!kIsWeb) const CalendarProfileSection(),
       //
       // [widgets:profile]
       //
@@ -296,10 +297,11 @@ List<Widget> moduleProfileSections() => [
       const CloudProfileSection(),
       //
       // [social:profile]
-      const SocialProfileSection(),
+      // Webová verze je bez Firebase (docs/web_app.md).
+      if (!kIsWeb) const SocialProfileSection(),
       //
       // [coach:profile]
-      const CoachProfileSection(),
+      if (!kIsWeb) const CoachProfileSection(),
       //
       // [crash:profile]
       // Zásady ochrany soukromí a vypínač hlášení o pádech.

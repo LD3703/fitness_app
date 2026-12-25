@@ -20,6 +20,9 @@ v kódu i dokumentace jsou **česky**.
 - `trainer_web/` – web pro trenéry (Flutter web, gymbar.app/trener).
 - `functions/` – Cloud Functions (TypeScript, Node 22, europe-west1).
 - `firestore.rules`, `storage.rules`, `firebase.json`, `docs/web/` (Hosting).
+- `web/` – webová verze aplikace (gymbar.app/app, build
+  `dart run tool/build_web.dart`); co v prohlížeči nejde, se skrývá přes
+  `kIsWeb`.
 - `wear/` – samostatný projekt hodinek.
 - Dokumentace: `README.md`, `docs/coach.md`, `docs/social.md`, `docs/deploy.md`,
   `docs/app_store.md`, `docs/wear_os.md`, `docs/fitka.md` (materiály pro
@@ -29,7 +32,8 @@ v kódu i dokumentace jsou **česky**.
   (regenerace z hodinek a prstenů), `docs/programs.md` (hotové programy
   a úroveň pokročilosti), `docs/ios_sideload.md` (iPhone bez Macu
   a placeného účtu přes Sideloadly), `docs/analytics.md` (statistiky
-  používání přes Google Analytics, jen se souhlasem).
+  používání přes Google Analytics, jen se souhlasem), `docs/web_app.md`
+  (webová verze aplikace na gymbar.app/app).
 
 ## Ověření před commitem
 
@@ -39,6 +43,7 @@ dart run build_runner build --delete-conflicting-outputs
 flutter gen-l10n
 flutter analyze --no-fatal-infos
 flutter test
+dart run tool/build_web.dart --out build/web_app   # webová verze
 (cd trainer_web && flutter pub get && flutter analyze --no-fatal-infos && flutter test)
 (cd wear && flutter pub get && flutter analyze --no-fatal-infos)
 (cd functions && npm ci && npm test)

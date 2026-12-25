@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -239,101 +240,110 @@ class ProfileScreen extends ConsumerWidget {
               onTap: () => context.push('/periods'),
             ),
           const Divider(),
-          sectionTitle(l10n.profileRemindersSection),
-          SwitchListTile(
-            secondary: const Icon(Icons.alarm),
-            title: Text(l10n.profileMorningReminder),
-            subtitle: Text(l10n.profileMorningReminderHint(reminderText)),
-            value: profile.morningReminderEnabled,
-            onChanged: (v) => _toggleNotifications(
-              context,
-              v,
-              () => db.updateProfile(
-                UserProfilesCompanion(morningReminderEnabled: Value(v)),
-              ),
-            ),
-          ),
-          if (profile.morningReminderEnabled)
+          // Webová verze (docs/web_app.md) připomínky ani kalendář neumí.
+          if (kIsWeb)
             ListTile(
-              leading: const SizedBox(width: 24),
-              title: Text(l10n.profileMorningReminderTime),
-              trailing: Text(reminderText,
-                  style: theme.textTheme.titleMedium),
-              onTap: () async {
-                final t = await showTimePicker(
-                  context: context,
-                  initialTime:
-                      TimeOfDay(hour: reminder ~/ 60, minute: reminder % 60),
-                );
-                if (t != null) {
-                  await db.updateProfile(UserProfilesCompanion(
-                    morningReminderMinutes: Value(t.hour * 60 + t.minute),
-                  ));
-                }
-              },
-            ),
-          if (profile.trackWater)
+              leading: const Icon(Icons.language),
+              title: Text(l10n.profileWebVersion),
+              subtitle: Text(l10n.profileWebVersionHint),
+            )
+          else ...[
+            sectionTitle(l10n.profileRemindersSection),
             SwitchListTile(
-              secondary: const Icon(Icons.water_drop_outlined),
-              title: Text(l10n.profileWaterReminders),
-              subtitle: Text(l10n.waterRemindersPacedHint(
-                formatMinutesOfDay(context, profile.waterReminderStartMinutes),
-                formatMinutesOfDay(
-                  context,
-                  lastDrinkMinutes(
-                    startMinutes: profile.waterReminderStartMinutes,
-                    bedtimeMinutes: profile.bedtimeMinutes,
-                    stopBeforeBedMinutes: profile.waterStopBeforeBedMinutes,
-                  ),
-                ),
-              )),
-              value: profile.waterRemindersEnabled,
+              secondary: const Icon(Icons.alarm),
+              title: Text(l10n.profileMorningReminder),
+              subtitle: Text(l10n.profileMorningReminderHint(reminderText)),
+              value: profile.morningReminderEnabled,
               onChanged: (v) => _toggleNotifications(
                 context,
                 v,
                 () => db.updateProfile(
-                  UserProfilesCompanion(waterRemindersEnabled: Value(v)),
+                  UserProfilesCompanion(morningReminderEnabled: Value(v)),
                 ),
               ),
             ),
-          SwitchListTile(
-            secondary: const Icon(Icons.calendar_month_outlined),
-            title: Text(l10n.profileCalendarSync),
-            subtitle: Text(l10n.profileCalendarSyncHint),
-            value: profile.calendarSyncEnabled,
-            onChanged: (v) async {
-              final calendar = CalendarService.instance;
-              if (v && !await calendar.requestPermission()) {
-                if (context.mounted) _showDenied(context);
-                return;
-              }
-              await db.updateProfile(
-                UserProfilesCompanion(calendarSyncEnabled: Value(v)),
-              );
-              if (!v) await calendar.removeFuture(db);
-            },
-          ),
-          if (profile.calendarSyncEnabled)
-            ListTile(
-              leading: const SizedBox(width: 24),
-              title: Text(l10n.calendarTitleSetting),
-              subtitle: Text(
-                '${calendarEventTitle(
-                  template: profile.calendarTitle,
-                  plan: calendarTitleExamplePlan,
-                  defaultTitle: l10n.calendarTitleDefault,
-                )}\n${l10n.calendarTitleHint(calendarTitleToken)}',
+            if (profile.morningReminderEnabled)
+              ListTile(
+                leading: const SizedBox(width: 24),
+                title: Text(l10n.profileMorningReminderTime),
+                trailing: Text(reminderText,
+                    style: theme.textTheme.titleMedium),
+                onTap: () async {
+                  final t = await showTimePicker(
+                    context: context,
+                    initialTime:
+                        TimeOfDay(hour: reminder ~/ 60, minute: reminder % 60),
+                  );
+                  if (t != null) {
+                    await db.updateProfile(UserProfilesCompanion(
+                      morningReminderMinutes: Value(t.hour * 60 + t.minute),
+                    ));
+                  }
+                },
               ),
-              trailing: const Icon(Icons.edit_outlined),
-              onTap: () => _editCalendarTitle(context, db, profile),
+            if (profile.trackWater)
+              SwitchListTile(
+                secondary: const Icon(Icons.water_drop_outlined),
+                title: Text(l10n.profileWaterReminders),
+                subtitle: Text(l10n.waterRemindersPacedHint(
+                  formatMinutesOfDay(context, profile.waterReminderStartMinutes),
+                  formatMinutesOfDay(
+                    context,
+                    lastDrinkMinutes(
+                      startMinutes: profile.waterReminderStartMinutes,
+                      bedtimeMinutes: profile.bedtimeMinutes,
+                      stopBeforeBedMinutes: profile.waterStopBeforeBedMinutes,
+                    ),
+                  ),
+                )),
+                value: profile.waterRemindersEnabled,
+                onChanged: (v) => _toggleNotifications(
+                  context,
+                  v,
+                  () => db.updateProfile(
+                    UserProfilesCompanion(waterRemindersEnabled: Value(v)),
+                  ),
+                ),
+              ),
+            SwitchListTile(
+              secondary: const Icon(Icons.calendar_month_outlined),
+              title: Text(l10n.profileCalendarSync),
+              subtitle: Text(l10n.profileCalendarSyncHint),
+              value: profile.calendarSyncEnabled,
+              onChanged: (v) async {
+                final calendar = CalendarService.instance;
+                if (v && !await calendar.requestPermission()) {
+                  if (context.mounted) _showDenied(context);
+                  return;
+                }
+                await db.updateProfile(
+                  UserProfilesCompanion(calendarSyncEnabled: Value(v)),
+                );
+                if (!v) await calendar.removeFuture(db);
+              },
             ),
-          if (Theme.of(context).platform == TargetPlatform.android)
-            ListTile(
-              leading: const Icon(Icons.timer_outlined),
-              title: Text(l10n.profileExactAlarms),
-              subtitle: Text(l10n.profileExactAlarmsHint),
-              onTap: NotificationService.instance.requestExactAlarms,
-            ),
+            if (profile.calendarSyncEnabled)
+              ListTile(
+                leading: const SizedBox(width: 24),
+                title: Text(l10n.calendarTitleSetting),
+                subtitle: Text(
+                  '${calendarEventTitle(
+                    template: profile.calendarTitle,
+                    plan: calendarTitleExamplePlan,
+                    defaultTitle: l10n.calendarTitleDefault,
+                  )}\n${l10n.calendarTitleHint(calendarTitleToken)}',
+                ),
+                trailing: const Icon(Icons.edit_outlined),
+                onTap: () => _editCalendarTitle(context, db, profile),
+              ),
+            if (Theme.of(context).platform == TargetPlatform.android)
+              ListTile(
+                leading: const Icon(Icons.timer_outlined),
+                title: Text(l10n.profileExactAlarms),
+                subtitle: Text(l10n.profileExactAlarmsHint),
+                onTap: NotificationService.instance.requestExactAlarms,
+              ),
+          ],
           const Divider(),
           ...moduleProfileSections(),
           // Průvodce nastavením znovu: router po onboardingDone = false
