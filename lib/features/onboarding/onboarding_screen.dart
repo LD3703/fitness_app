@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,7 +27,7 @@ import '../../ui/weekdays.dart';
 import '../profile/skin_picker.dart';
 
 /// Kroky průvodce. Krok [body] se přeskočí, když uživatel nesleduje vodu
-/// ani váhu.
+/// ani váhu, a [reminders] ve webové verzi.
 enum _Step {
   welcome,
   about,
@@ -96,7 +97,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   List<_Step> get _steps => [
         for (final s in _Step.values)
-          if (s != _Step.body || _modules.water || _modules.weight) s,
+          if (switch (s) {
+            _Step.body => _modules.water || _modules.weight,
+            // Webová verze připomínky ani kalendář neumí (docs/web_app.md).
+            _Step.reminders => !kIsWeb,
+            _ => true,
+          })
+            s,
       ];
 
   @override

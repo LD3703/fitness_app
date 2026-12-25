@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
@@ -70,10 +71,12 @@ class _SharePreviewDialog extends StatefulWidget {
 }
 
 class _SharePreviewDialogState extends State<_SharePreviewDialog> {
+  static const _mimeType = 'image/png';
+
   final _boundaryKey = GlobalKey();
   bool _busy = false;
 
-  Future<File> _renderPng() async {
+  Future<XFile> _renderPng() async {
     // Počkáme na dokončení rozpracovaného snímku, ať je karta vykreslená.
     await WidgetsBinding.instance.endOfFrame;
     final boundary = _boundaryKey.currentContext?.findRenderObject();
@@ -84,11 +87,15 @@ class _SharePreviewDialogState extends State<_SharePreviewDialog> {
     try {
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
       if (bytes == null) throw StateError('PNG encoding failed');
+      final name = '${widget.fileName}.png';
+      final data = bytes.buffer.asUint8List();
+      // Prohlížeč nemá dočasnou složku.
+      if (kIsWeb) return XFile.fromData(data, name: name, mimeType: _mimeType);
       final dir = Directory('${(await getTemporaryDirectory()).path}/share');
       await dir.create(recursive: true);
-      final file = File('${dir.path}/${widget.fileName}.png');
-      await file.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
-      return file;
+      final file = File('${dir.path}/$name');
+      await file.writeAsBytes(data, flush: true);
+      return XFile(file.path, mimeType: _mimeType);
     } finally {
       image.dispose();
     }
@@ -105,7 +112,7 @@ class _SharePreviewDialogState extends State<_SharePreviewDialog> {
           {'kind': widget.fileName.replaceAll(RegExp(r'_\d+$'), '')});
       await SharePlus.instance.share(ShareParams(
         text: widget.text,
-        files: [XFile(file.path, mimeType: 'image/png')],
+        files: [file],
         sharePositionOrigin: origin,
       ));
       if (mounted) Navigator.of(context).pop();

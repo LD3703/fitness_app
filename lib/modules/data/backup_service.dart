@@ -7,6 +7,8 @@ import 'package:path_provider/path_provider.dart';
 import '../../data/database.dart';
 import '../../premium/premium.dart' show kPremiumLaunchDate;
 import '../../premium/premium_rules.dart' show premiumEarlyAfterRestore;
+import 'backup_web_stub.dart'
+    if (dart.library.js_interop) 'backup_web.dart' as web;
 import 'csv.dart' show csvDate;
 
 /// Proč nešlo zálohu obnovit (texty viz data_profile_section.dart).
@@ -68,6 +70,12 @@ class BackupService {
     return file;
   }
 
+  /// Záloha jako obsah souboru – webová verze (prohlížeč nemá disk ani
+  /// `VACUUM INTO` do souboru, který by šel přečíst). Stejný formát jako
+  /// [createBackup], takže jde obnovit i v aplikaci v telefonu.
+  static Future<Uint8List> createBackupBytes(AppDatabase db) =>
+      web.exportDatabase(db);
+
   /// Začíná obsah hlavičkou databáze SQLite 3?
   static bool looksLikeSqlite(Uint8List bytes) {
     const header = 'SQLite format 3';
@@ -125,7 +133,11 @@ class BackupService {
 
   /// Zkontroluje, že soubor je záloha této aplikace a není novější.
   static Future<BackupInfo> inspect(AppDatabase db, File file) =>
-      _withAttached(db, file, () => _validate(db));
+      _withAttached(db, _attachFile(db, file), () => _validate(db));
+
+  /// [inspect] pro webovou verzi (obsah souboru místo cesty).
+  static Future<BackupInfo> inspectBytes(AppDatabase db, Uint8List bytes) =>
+      _withAttached(db, _attachBytes(db, bytes), () => _validate(db));
 
   /// Nahradí všechna data v aplikaci obsahem zálohy. Výjimky: odkazy na
   /// události v kalendáři telefonu se vymažou (nepřebírají se) a stav
@@ -135,9 +147,19 @@ class BackupService {
   /// Premium (premiumEarlyAfterRestore). Kdo má účet, tomu ho vrátí i účet
   /// (users/{uid}/private/premium).
   /// Stejnou cestou jde i obnovení z cloudu (CloudBackupService.restore).
-  static Future<void> restore(AppDatabase db, File file) async {
+  static Future<void> restore(AppDatabase db, File file) =>
+      _restore(db, _attachFile(db, file));
+
+  /// [restore] pro webovou verzi (obsah souboru místo cesty).
+  static Future<void> restoreBytes(AppDatabase db, Uint8List bytes) =>
+      _restore(db, _attachBytes(db, bytes));
+
+  static Future<void> _restore(
+    AppDatabase db,
+    Future<void> Function() attach,
+  ) async {
     var backupVersion = db.schemaVersion;
-    await _withAttached(db, file, () async {
+    await _withAttached(db, attach, () async {
       backupVersion = (await _validate(db)).schemaVersion;
       await _copyAll(db);
     });
@@ -158,26 +180,39 @@ class BackupService {
     db.markTablesUpdated(db.allTables);
   }
 
+  static Future<void> Function() _attachFile(AppDatabase db, File file) =>
+      () => db.customStatement('ATTACH DATABASE ? AS $_alias', [file.path]);
+
+  /// Obsah zálohy se zkopíruje do připojené databáze v paměti.
+  static Future<void> Function() _attachBytes(
+    AppDatabase db,
+    Uint8List bytes,
+  ) =>
+      () async {
+        if (!looksLikeSqlite(bytes)) {
+          throw RestoreException(RestoreError.notSqlite);
+        }
+        await db.customStatement("ATTACH DATABASE ':memory:' AS $_alias");
+        await web.importDatabase(db, bytes, _alias);
+      };
+
   static Future<T> _withAttached<T>(
     AppDatabase db,
-    File file,
+    Future<void> Function() attach,
     Future<T> Function() body,
   ) async {
-    var attached = false;
     try {
-      await db.customStatement('ATTACH DATABASE ? AS $_alias', [file.path]);
-      attached = true;
+      await attach();
       return await body();
     } on RestoreException {
       rethrow;
     } catch (e) {
       throw RestoreException(RestoreError.failed, e);
     } finally {
-      if (attached) {
-        try {
-          await db.customStatement('DETACH DATABASE $_alias');
-        } catch (_) {}
-      }
+      // Když se připojení nepovedlo, není co odpojit.
+      try {
+        await db.customStatement('DETACH DATABASE $_alias');
+      } catch (_) {}
     }
   }
 

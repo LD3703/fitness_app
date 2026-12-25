@@ -258,6 +258,8 @@
   "planBDoneTitle": "Klaar!",
   "planBDoneMessage": "Vijf minuten is beter dan niets. Het gaat erom dat je de gewoonte volhoudt.",
   "planBHistoryTitle": "Plan B thuis",
+  "profileWebVersion": "Webversie",
+  "profileWebVersionHint": "Zonder meldingen, agenda, gezondheidsgegevens, horloge en vrienden. Je gegevens staan alleen hier – zet ze met de back-up hieronder over naar de app.",
   "profileRemindersSection": "Herinneringen & agenda",
   "profileMorningReminderHint": "Op trainingsdagen om {time}",
   "profileMorningReminderTime": "Tijd van herinnering",

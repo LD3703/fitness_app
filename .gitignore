@@ -52,3 +52,8 @@ docs/web/.well-known/apple-app-site-association
 
 # Web pro trenéry – sestavený výstup (flutter build web v trainer_web/)
 docs/web/trener/
+
+# Webová verze aplikace – vytváří tool/build_web.dart
+docs/web/app/
+web/sqlite3.wasm
+web/drift_worker.js

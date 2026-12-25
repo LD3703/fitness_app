@@ -431,6 +431,9 @@ GitHub Actions po každém pushi sestaví i `GymBar.ipa` (artefakt
 s bezplatným Apple ID – na 7 dní, bez push notifikací, widgetu a hodinek.
 Postup: `docs/ios_sideload.md`.
 
+Bez instalace to jde i jako **webová verze** na gymbar.app/app s ikonou na
+ploše (nic nevyprší, ale bez upozornění, Zdraví a přátel): `docs/web_app.md`.
+
 ### Krok 3: instalace do iPhonu přes TestFlight (placený Apple účet)
 1. **Apple Developer Program** (99 USD ročně) na developer.apple.com.
    Jako fyzická osoba se v App Store zobrazí tvoje jméno.

@@ -72,7 +72,7 @@ jobs:
         working-directory: functions
         run: npm ci && npm test
 
-      # Hosting: web pro trenéry + soubory App Links (nejsou v gitu).
+      # Hosting: web pro trenéry, webová verze aplikace + soubory App Links (nejsou v gitu).
       - if: inputs.target == 'hosting' || inputs.target == 'all'
         name: App Links (assetlinks.json z proměnné repozitáře)
         env:
@@ -101,6 +101,13 @@ jobs:
         run: |
           flutter pub get
           flutter build web --release --base-href /trener/ -o ../docs/web/trener
+      # Webová verze aplikace na gymbar.app/app (docs/web_app.md).
+      - if: inputs.target == 'hosting' || inputs.target == 'all'
+        run: |
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+          flutter gen-l10n
+          dart run tool/build_web.dart
 
       - uses: google-github-actions/auth@v2
         with:

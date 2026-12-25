@@ -51,6 +51,29 @@ jobs:
       - run: flutter test
       - run: flutter build web --release --base-href /trener/
 
+  # Webová verze aplikace (gymbar.app/app, docs/web_app.md) – jen sestavení,
+  # nasazuje ji ručně „Nasazení Firebase“.
+  web_app:
+    name: Webová verze aplikace (build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart run build_runner build --delete-conflicting-outputs
+      - run: flutter gen-l10n
+      - run: dart run tool/build_web.dart --out build/web_app
+      - name: Soubory databáze a service worker jsou v sestavení
+        run: |
+          cd build/web_app
+          test -s index.html && test -s sqlite3.wasm && test -s drift_worker.js
+          grep -q '"/app/main.dart.js"' sw.js
+          ! grep -q '__BUILD_ID__\|__CORE__' sw.js
+
   # Sestavení APK odhalí chyby v Gradlu, manifestu a nativních pluginech,
   # které analyze ani testy nevidí. Bez key.properties se release podepíše
   # ladicím klíčem (android/app/build.gradle.kts), žádné tajné klíče netřeba.

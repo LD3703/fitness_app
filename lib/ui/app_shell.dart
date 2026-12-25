@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
@@ -100,7 +101,16 @@ class PendingRestBarState extends State<PendingRestBar> {
       _ticker?.cancel();
       _ticker = null;
     }
-    if (mounted) setState(() {});
+    // Obrazovka tréninku předává pauzu v dispose(), tedy uprostřed snímku –
+    // překreslení se tam nesmí vyžádat (další snímek by se nenaplánoval).
+    final scheduler = SchedulerBinding.instance;
+    if (scheduler.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      scheduler.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
+    } else if (mounted) {
+      setState(() {});
+    }
   }
 
   @override

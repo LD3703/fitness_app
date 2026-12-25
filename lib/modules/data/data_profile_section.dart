@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:file_picker/file_picker.dart' show FilePicker, FileType;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
@@ -65,10 +67,21 @@ class _DataProfileSectionState extends ConsumerState<DataProfileSection> {
         final l10n = AppLocalizations.of(context);
         final origin = _shareOrigin();
         try {
-          final files = await writeCsvExport(ref.read(databaseProvider));
+          final db = ref.read(databaseProvider);
+          final files = kIsWeb
+              ? [
+                  for (final MapEntry(:key, :value)
+                      in (await buildCsvExport(db)).entries)
+                    XFile.fromData(utf8.encode(value),
+                        name: key, mimeType: 'text/csv'),
+                ]
+              : [
+                  for (final f in await writeCsvExport(db))
+                    XFile(f.path, mimeType: 'text/csv'),
+                ];
           await SharePlus.instance.share(ShareParams(
             subject: l10n.dataExportSubject,
-            files: [for (final f in files) XFile(f.path, mimeType: 'text/csv')],
+            files: files,
             sharePositionOrigin: origin,
           ));
         } catch (e) {
@@ -80,14 +93,22 @@ class _DataProfileSectionState extends ConsumerState<DataProfileSection> {
   Future<void> _backup() => _run(() async {
         final l10n = AppLocalizations.of(context);
         final origin = _shareOrigin();
-        File? file;
         try {
-          file = await BackupService.createBackup(ref.read(databaseProvider));
+          final db = ref.read(databaseProvider);
+          const mimeType = 'application/octet-stream';
+          final file = kIsWeb
+              ? XFile.fromData(
+                  await BackupService.createBackupBytes(db),
+                  name: BackupService.backupFileName(DateTime.now()),
+                  mimeType: mimeType,
+                )
+              : XFile(
+                  (await BackupService.createBackup(db)).path,
+                  mimeType: mimeType,
+                );
           await SharePlus.instance.share(ShareParams(
             subject: l10n.dataBackupSubject,
-            files: [
-              XFile(file.path, mimeType: 'application/octet-stream'),
-            ],
+            files: [file],
             sharePositionOrigin: origin,
           ));
         } catch (e) {
@@ -118,8 +139,14 @@ class _DataProfileSectionState extends ConsumerState<DataProfileSection> {
             type: FileType.any,
           );
           if (picked == null) return;
-          file = await BackupService.prepare(await picked.readAsBytes());
-          final info = await BackupService.inspect(db, file);
+          final bytes = await picked.readAsBytes();
+          final BackupInfo info;
+          if (kIsWeb) {
+            info = await BackupService.inspectBytes(db, bytes);
+          } else {
+            file = await BackupService.prepare(bytes);
+            info = await BackupService.inspect(db, file);
+          }
           if (!mounted) return;
           final ok = await showConfirmDialog(
             context,
@@ -134,7 +161,11 @@ class _DataProfileSectionState extends ConsumerState<DataProfileSection> {
           cleared = true;
           await NotificationService.instance.cancelAll();
           await CalendarService.instance.removeFuture(db);
-          await BackupService.restore(db, file);
+          if (file == null) {
+            await BackupService.restoreBytes(db, bytes);
+          } else {
+            await BackupService.restore(db, file);
+          }
           restored = true;
           _snack(l10n.dataRestoreDone);
         } on RestoreException catch (e) {

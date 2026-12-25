@@ -258,6 +258,8 @@
   "planBDoneTitle": "Gotowe!",
   "planBDoneMessage": "Pięć minut to więcej niż zero. Liczy się utrzymanie nawyku.",
   "planBHistoryTitle": "Plan B w domu",
+  "profileWebVersion": "Wersja webowa",
+  "profileWebVersionHint": "Bez powiadomień, kalendarza, danych zdrowotnych, zegarka i znajomych. Dane są zapisane tylko tutaj – przeniesiesz je do aplikacji w telefonie za pomocą kopii zapasowej poniżej.",
   "profileRemindersSection": "Przypomnienia i kalendarz",
   "profileMorningReminderHint": "W dni treningowe o {time}",
   "profileMorningReminderTime": "Godzina przypomnienia",

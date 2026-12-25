@@ -9,7 +9,7 @@ dál stejně, workflow je jen pohodlnější a před nasazením spustí testy.
 | --- | --- | --- |
 | `rules` | `firestore:rules`, `firestore:indexes`, `storage` | pravidla v emulátoru (`tool/rules_test`) |
 | `functions` | `functions` | `functions`: `npm test` |
-| `hosting` | `docs/web` + web pro trenéry (`trainer_web` → `docs/web/trener`) | – |
+| `hosting` | `docs/web` + web pro trenéry (`trainer_web` → `docs/web/trener`) + webová verze aplikace (→ `docs/web/app`, `docs/web_app.md`) | – |
 | `all` | všechno výše | obojí |
 
 Workflow nic nemaže: když by nasazení mělo odstranit Cloud Function nebo
